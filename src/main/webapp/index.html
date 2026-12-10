@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixIt PC Repair - Ticket Tracker</title>
+    <meta http-equiv="Cache-Control" content="no-cache">
+    <link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+    <header>
+        <nav>
+            <button class="tab active" data-view="intake">New Ticket</button>
+            <button class="tab" data-view="lookup">Check Status</button>
+            <button class="tab" data-view="list">Technician</button>
+        </nav>
+        <button id="resetBtn" class="secondary">Reset demo</button>
+    </header>
+
+    <main>
+        <section id="intake" class="view active">
+            <h2>Service Request Form</h2>
+            <p class="hint">Please complete all fields marked with <span class="req">*</span> to open a service ticket.</p>
+            <form id="intakeForm" class="card">
+                <fieldset class="form-section">
+                    <legend>Customer Information</legend>
+                    <div class="form-grid">
+                        <label>First Name <span class="req">*</span>
+                            <input name="firstName" autocomplete="given-name" required>
+                        </label>
+                        <label>Last Name <span class="req">*</span>
+                            <input name="lastName" autocomplete="family-name" required>
+                        </label>
+                        <label>Email <span class="req">*</span>
+                            <input name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+                        </label>
+                        <label>Phone Number <span class="req">*</span>
+                            <input name="phone" type="tel" autocomplete="tel" placeholder="555-0100" required>
+                        </label>
+                    </div>
+                    <div class="radio-row">
+                        <span>Preferred Contact Method <span class="req">*</span></span>
+                        <label class="inline"><input type="radio" name="contactMethod" value="email" checked> Email</label>
+                        <label class="inline"><input type="radio" name="contactMethod" value="text"> Text message</label>
+                    </div>
+                </fieldset>
+                <fieldset class="form-section">
+                    <legend>Device Information</legend>
+                    <div class="form-grid">
+                        <label>Device Type <span class="req">*</span>
+                            <select name="deviceType" required>
+                                <option value="">Select a device type</option>
+                                <option>Desktop</option>
+                                <option>Laptop</option>
+                                <option>All-in-One</option>
+                                <option>Tablet</option>
+                                <option>Other</option>
+                            </select>
+                        </label>
+                        <label>Device Brand <span class="req">*</span>
+                            <input name="brand" placeholder="Example: Dell" required>
+                        </label>
+                        <label>Device Model
+                            <input name="model" placeholder="Example: Inspiron 15 3520 (if known)">
+                        </label>
+                    </div>
+                    <label>Problem Description <span class="req">*</span>
+                        <textarea name="problem" rows="5" placeholder="Describe the problem, when it started, and any error messages." required></textarea>
+                    </label>
+                </fieldset>
+                <button type="submit">Submit Service Request</button>
+            </form>
+            <div id="intakeResult" class="card result hidden"></div>
+        </section>
+
+        <section id="lookup" class="view">
+            <h2>Check Repair Status</h2>
+            <p class="hint">Enter your service ticket number (for example 1001) and the last name on the ticket.</p>
+            <form id="lookupForm" class="card row">
+                <input id="lookupInput" placeholder="Service Ticket #1001" aria-label="Service ticket number" required>
+                <input id="lookupLastName" placeholder="Last name" aria-label="Last name" autocomplete="family-name" required>
+                <button type="submit">Check status</button>
+            </form>
+            <div id="lookupResult"></div>
+        </section>
+
+        <section id="list" class="view">
+            <h2>Technician Tickets</h2>
+            <div id="statusSummary" class="summary"></div>
+            <div class="card row controls">
+                <label class="search">Search
+                    <input id="searchInput" type="search" autocomplete="off" placeholder="Ticket # or customer name">
+                </label>
+                <label>Status
+                    <select id="filterStatus" autocomplete="off">
+                        <option value="All">All</option>
+                        <option>Open</option>
+                        <option>In Progress</option>
+                        <option>Waiting</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label>Assigned to
+                    <select id="filterTech" autocomplete="off"></select>
+                </label>
+                <span id="ticketCount" class="hint"></span>
+            </div>
+            <div class="card table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service Ticket</th>
+                            <th>Customer</th>
+                            <th>Device</th>
+                            <th>Problem</th>
+                            <th>Technicians</th>
+                            <th>Status</th>
+                            <th class="sortable" data-sort="created" title="Click to sort">Created <span class="arrow"></span></th>
+                            <th class="sortable" data-sort="age" title="Click to sort">Age <span class="arrow"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketRows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="detail" class="view">
+            <button id="backBtn" class="secondary">&larr; Back to list</button>
+            <div id="detailInfo" class="card"></div>
+            <div class="card">
+                <h3>Assigned technicians</h3>
+                <p class="hint">Check one or more technicians. Changes save right away.</p>
+                <div id="techChecks" class="tech-checks"></div>
+            </div>
+            <div class="two-col">
+                <form id="statusForm" class="card">
+                    <h3>Change status</h3>
+                    <select id="statusSelect">
+                        <option>Open</option>
+                        <option>In Progress</option>
+                        <option>Waiting</option>
+                        <option>Closed</option>
+                    </select>
+                    <button type="submit">Update status</button>
+                </form>
+                <form id="noteForm" class="card">
+                    <h3>Add a note</h3>
+                    <textarea id="noteText" rows="3" required></textarea>
+                    <div>
+                        <label class="inline"><input type="radio" name="noteType" value="customer" checked> Customer (customer can see)</label>
+                        <label class="inline"><input type="radio" name="noteType" value="internal"> Internal (technicians only)</label>
+                    </div>
+                    <button type="submit">Add note</button>
+                </form>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Customer notes</h3>
+                    <ul id="customerNotes" class="notes"></ul>
+                </div>
+                <div class="card internal">
+                    <h3>Internal notes and activity</h3>
+                    <ul id="internalNotes" class="notes"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-box">
+            <div id="messagePreview"></div>
+            <button id="closeModal">Close</button>
+        </div>
+    </div>
+
+    <script src="data.js?v=11"></script>
+    <script src="app.js?v=11"></script>
+</body>
+</html>
